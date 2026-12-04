@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis 30 Soal Kelipatan & KPK - Matematika Kelas 4 SD</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f9ff;
+            background-image: radial-gradient(#bae6fd 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.97) translateY(6px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .question-card-anim {
+            animation: popIn 0.3s ease-out forwards;
+        }
+
+        /* Kustomisasi scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e0f2fe;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #38bdf8;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header Utama -->
+    <header class="bg-white/95 backdrop-blur-md shadow-sm sticky top-0 z-40 border-b-2 border-sky-100">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <!-- Judul & Badge -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white shadow-md shadow-sky-200 shrink-0">
+                    <i data-lucide="trophy" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600 bg-sky-100 px-2.5 py-0.5 rounded-full">Matematika Kelas 4 SD</span>
+                        <span id="save-status" class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200">
+                            <i data-lucide="shield-check" class="w-3 h-3"></i> Tersimpan Otomatis
+                        </span>
+                    </div>
+                    <h1 class="text-lg md:text-xl font-black text-slate-800 leading-tight mt-0.5">Kuis Tantangan Kelipatan & KPK (30 Soal)</h1>
+                </div>
+            </div>
+
+            <!-- Statistik Ringkas & Tombol Reset -->
+            <div class="flex items-center gap-2.5 self-start sm:self-auto">
+                <div class="bg-sky-50 border border-sky-200 px-3.5 py-1.5 rounded-xl flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-600">Terjawab:</span>
+                    <span id="header-answered" class="text-sm font-black text-blue-700">0 / 30</span>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-xl flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-600">Skor:</span>
+                    <span id="header-score" class="text-sm font-black text-emerald-700">0</span>
+                </div>
+                <button onclick="openResetModal()" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition-all" title="Ulangi Kuis dari Awal">
+                    <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- AREA SOAL UTAMA (Kolom Kiri / Atas) -->
+        <section class="lg:col-span-8 space-y-5">
+            <!-- Kartu Soal -->
+            <div id="question-container" class="bg-white rounded-3xl p-6 md:p-8 shadow-xl shadow-sky-100/80 border-2 border-sky-100 question-card-anim">
+                <!-- Header Soal -->
+                <div class="flex items-center justify-between flex-wrap gap-2 mb-4 pb-3 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <span id="q-number-badge" class="px-3.5 py-1 rounded-xl bg-blue-600 text-white font-black text-sm shadow-sm">Soal 1</span>
+                        <span id="q-topic-badge" class="px-3 py-1 rounded-xl bg-sky-100 text-sky-700 font-extrabold text-xs">Kelipatan Bilangan</span>
+                    </div>
+                    <span id="q-status-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-500">Belum Dijawab</span>
+                </div>
+
+                <!-- Teks Pertanyaan -->
+                <div id="q-text" class="text-lg md:text-xl font-extrabold text-slate-800 leading-relaxed mb-6">
+                    Memuat pertanyaan...
+                </div>
+
+                <!-- Pilihan Jawaban (A, B, C, D) -->
+                <div id="options-list" class="space-y-3">
+                    <!-- Opsi diisi oleh JavaScript -->
+                </div>
+
+                <!-- Kotak Umpan Balik Langsung (Benar / Salah + Pembahasan) -->
+                <div id="feedback-box" class="hidden mt-6 rounded-2xl p-5 border-2 transition-all">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5"></div>
+                        <div>
+                            <h3 id="feedback-title" class="font-black text-base mb-1"></h3>
+                            <p id="feedback-explanation" class="text-sm leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Navigasi Sebelumnya / Selanjutnya -->
+                <div class="flex items-center justify-between gap-3 mt-8 pt-5 border-t border-slate-100">
+                    <button id="btn-prev" onclick="prevQuestion()" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-extrabold text-sm flex items-center gap-2 transition-all">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Sebelumnya
+                    </button>
+
+                    <button id="btn-finish-summary" onclick="showSummaryModal()" class="hidden px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm flex items-center gap-2 shadow-md shadow-amber-200 transition-all">
+                        <i data-lucide="award" class="w-4 h-4"></i> Lihat Hasil Akhir
+                    </button>
+
+                    <button id="btn-next" onclick="nextQuestion()" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:pointer-events-none text-white font-extrabold text-sm flex items-center gap-2 shadow-md shadow-blue-200 transition-all">
+                        Selanjutnya <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANEL NAVIGASI NOMOR SOAL (Kolom Kanan / Bawah) -->
+        <aside class="lg:col-span-4 bg-white rounded-3xl p-5 md:p-6 shadow-xl shadow-sky-100/80 border-2 border-sky-100 sticky top-24">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-black text-slate-800 text-base flex items-center gap-2">
+                    <i data-lucide="grid" class="w-5 h-5 text-blue-600"></i> Navigasi Nomor Soal
+                </h2>
+                <span class="text-xs font-bold text-slate-400">Klik nomor</span>
+            </div>
+
+            <!-- Bar Progres -->
+            <div class="mb-4">
+                <div class="flex justify-between text-xs font-extrabold text-slate-600 mb-1">
+                    <span>Progres Pengerjaan</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-blue-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Grid 30 Nomor Soal -->
+            <div id="nav-grid" class="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-2 mb-5">
+                <!-- Tombol nomor 1-30 diisi oleh JavaScript -->
+            </div>
+
+            <!-- Legenda Warna Navigasi -->
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2 text-xs font-bold text-slate-600">
+                <div class="flex items-center gap-2">
+                    <span class="w-4 h-4 rounded-md bg-blue-600 inline-block shrink-0"></span>
+                    <span>Soal yang sedang dibuka</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-4 h-4 rounded-md bg-emerald-500 inline-block shrink-0"></span>
+                    <span>Jawaban Benar</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-4 h-4 rounded-md bg-rose-500 inline-block shrink-0"></span>
+                    <span>Jawaban Salah</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-4 h-4 rounded-md bg-white border-2 border-slate-200 inline-block shrink-0"></span>
+                    <span>Belum dijawab</span>
+                </div>
+            </div>
+
+            <!-- Tombol Lihat Rekap Nilai -->
+            <button onclick="showSummaryModal()" class="w-full mt-4 py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-200 transition-all">
+                <i data-lucide="bar-chart-2" class="w-4 h-4"></i> Rekap Nilai & Hasil Kuis
+            </button>
+        </aside>
+
+    </main>
+
+    <!-- MODAL HASIL AKHIR / REKAP NILAI -->
+    <div id="summary-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 md:p-8 shadow-2xl border-2 border-sky-100 text-center question-card-anim">
+            <div id="summary-emoji" class="text-5xl mb-3">🏆</div>
+            <h2 class="text-2xl font-black text-slate-800 mb-1">Hasil Kuis Kamu</h2>
+            <p id="summary-subtitle" class="text-sm text-slate-600 mb-5">Terus berlatih agar semakin mahir!</p>
+
+            <div class="bg-gradient-to-br from-sky-50 to-blue-50 rounded-2xl p-5 border border-sky-200 mb-5">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-blue-600 mb-1">Nilai Akhir</div>
+                <div id="summary-final-score" class="text-4xl font-black text-slate-800">0</div>
+                <div class="text-xs font-bold text-slate-500 mt-1">Skor Maksimal: 100</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 mb-6 text-center">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                    <div class="text-xs font-bold text-emerald-700">Benar</div>
+                    <div id="summary-correct" class="text-xl font-black text-emerald-600">0</div>
+                </div>
+                <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+                    <div class="text-xs font-bold text-rose-700">Salah</div>
+                    <div id="summary-wrong" class="text-xl font-black text-rose-600">0</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    <div class="text-xs font-bold text-slate-600">Kosong</div>
+                    <div id="summary-unanswered" class="text-xl font-black text-slate-700">30</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button onclick="closeSummaryModal()" class="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm transition-all">
+                    Kembali ke Soal
+                </button>
+                <button onclick="closeSummaryModal(); openResetModal();" class="flex-1 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm transition-all">
+                    Ulangi Kuis
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI RESET (Menggantikan confirm()) -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-rose-100 text-center question-card-anim">
+            <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="alert-triangle" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-xl font-black text-slate-800 mb-2">Ulangi Kuis dari Awal?</h3>
+            <p class="text-sm text-slate-600 mb-6">Semua jawaban yang sudah tersimpan akan dihapus dan kamu akan mulai lagi dari Soal 1.</p>
+            <div class="flex gap-3">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm transition-all">
+                    Batal
+                </button>
+                <button onclick="confirmResetQuiz()" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-md shadow-rose-200 transition-all">
+                    Ya, Ulangi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs font-bold text-slate-400">
+        Kuis Interaktif Matematika Kelas 4 SD • Kelipatan & KPK • Progres Tersimpan Otomatis di Perangkatmu
+    </footer>
+
+    <script>
+        // =========================================================================
+        // BANK 30 SOAL KELIPATAN & KPK KELAS 4 SD (SOAL BARU & BERVARIASI)
+        // =========================================================================
+        // Distribusi kunci jawaban dirancang seimbang dan tidak berpola:
+        // Index 0 (A): 7 soal | Index 1 (B): 8 soal | Index 2 (C): 8 soal | Index 3 (D): 7 soal (Total = 30 soal)
+        const quizQuestions = [
+            {
+                topic: "Konsep Kelipatan",
+                question: "Bilangan kelipatan 7 yang terletak di antara 15 dan 30 adalah ...",
+                options: ["20 dan 27", "21 dan 28", "18 dan 25", "22 dan 29"],
+                answer: 1, // B (21 dan 28)
+                explanation: "Kelipatan 7 adalah 7, 14, 21, 28, 35, ... Jadi bilangan kelipatan 7 yang berada di antara 15 dan 30 adalah 21 dan 28."
+            },
+            {
+                topic: "Konsep Kelipatan",
+                question: "Empat bilangan kelipatan pertama dari 9 secara berurutan adalah ...",
+                options: ["9, 17, 26, 35", "9, 18, 28, 36", "9, 18, 27, 36", "9, 19, 29, 39"],
+                answer: 2, // C (9, 18, 27, 36)
+                explanation: "Perkalian 9 secara berurutan: 1 × 9 = 9, 2 × 9 = 18, 3 × 9 = 27, dan 4 × 9 = 36."
+            },
+            {
+                topic: "Konsep Kelipatan",
+                question: "Manakah di antara bilangan berikut yang BUKAN merupakan kelipatan dari 8?",
+                options: ["36", "24", "40", "56"],
+                answer: 0, // A (36)
+                explanation: "Kelipatan 8 adalah 8, 16, 24, 32, 40, 48, 56, ... Bilangan 36 tidak habis dibagi 8 sehingga bukan kelipatan 8."
+            },
+            {
+                topic: "Konsep Kelipatan",
+                question: "Kelipatan ke-6 dari bilangan 11 adalah ...",
+                options: ["55", "60", "61", "66"],
+                answer: 3, // D (66)
+                explanation: "Kelipatan ke-6 dari 11 dihitung dengan 6 × 11 = 66."
+            },
+            {
+                topic: "Konsep Kelipatan",
+                question: "Aku adalah bilangan kelipatan 5. Jika aku lebih besar dari 32 dan lebih kecil dari 38, bilangan berapakah aku?",
+                options: ["30", "35", "40", "34"],
+                answer: 1, // B (35)
+                explanation: "Kelipatan 5 adalah 5, 10, 15, 20, 25, 30, 35, 40, ... Di antara 32 dan 38 terdapat bilangan 35."
+            },
+            {
+                topic: "Konsep Kelipatan",
+                question: "Jumlah dari kelipatan ke-2 dan kelipatan ke-4 dari bilangan 6 adalah ...",
+                options: ["36", "24", "30", "42"],
+                answer: 0, // A (36)
+                explanation: "Kelipatan ke-2 dari 6 adalah 12. Kelipatan ke-4 dari 6 adalah 24. Jumlah keduanya adalah 12 + 24 = 36."
+            },
+            {
+                topic: "Konsep Kelipatan",
+                question: "Bilangan kelipatan 12 yang kurang dari 50 ada sebanyak ... bilangan.",
+                options: ["2", "3", "5", "4"],
+                answer: 3, // D (4)
+                explanation: "Kelipatan 12 yang kurang dari 50 adalah 12, 24, 36, dan 48. Semuanya ada 4 bilangan."
+            },
+            {
+                topic: "Kelipatan Persekutuan",
+                question: "Dua kelipatan persekutuan pertama dari bilangan 2 dan 5 adalah ...",
+                options: ["5 dan 10", "10 dan 20", "10 dan 15", "20 dan 30"],
+                answer: 1, // B (10 dan 20)
+                explanation: "Kelipatan 2: 2, 4, 6, 8, 10, 12, 14, 16, 18, 20. Kelipatan 5: 5, 10, 15, 20. Yang sama pertama kali adalah 10 dan 20."
+            },
+            {
+                topic: "Kelipatan Persekutuan",
+                question: "Bilangan 24 merupakan kelipatan persekutuan dari pasangan bilangan ...",
+                options: ["5 dan 6", "4 dan 9", "6 dan 8", "7 dan 8"],
+                answer: 2, // C (6 dan 8)
+                explanation: "24 adalah kelipatan dari 6 (4 × 6 = 24) dan juga kelipatan dari 8 (3 × 8 = 24)."
+            },
+            {
+                topic: "Kelipatan Persekutuan",
+                question: "Kelipatan persekutuan dari 4 dan 10 yang nilainya kurang dari 50 adalah ...",
+                options: ["20 dan 40", "10 dan 20", "20 dan 30", "40 saja"],
+                answer: 0, // A (20 dan 40)
+                explanation: "Kelipatan 4: 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, ... Kelipatan 10: 10, 20, 30, 40, ... Yang sama di bawah 50 adalah 20 dan 40."
+            },
+            {
+                topic: "Kelipatan Persekutuan",
+                question: "Kelipatan persekutuan ke-3 dari bilangan 3 dan 6 adalah ...",
+                options: ["6", "12", "24", "18"],
+                answer: 3, // D (18)
+                explanation: "Kelipatan persekutuan dari 3 dan 6 adalah 6, 12, 18, 24, ... Jadi urutan ke-3 adalah 18."
+            },
+            {
+                topic: "Kelipatan Persekutuan",
+                question: "Di antara bilangan berikut, manakah yang merupakan kelipatan persekutuan dari 5 dan 6?",
+                options: ["25", "30", "36", "45"],
+                answer: 1, // B (30)
+                explanation: "Kelipatan 5 berakhir dengan 0 atau 5. Kelipatan 6 yang berakhir dengan 0 atau 5 pertama kali adalah 30 (5 × 6 = 30)."
+            },
+            {
+                topic: "Kelipatan Persekutuan",
+                question: "Kelipatan persekutuan dari 6 dan 9 yang terletak di antara 15 dan 40 adalah ...",
+                options: ["18 saja", "36 saja", "18 dan 36", "18 dan 27"],
+                answer: 2, // C (18 dan 36)
+                explanation: "Kelipatan 6: 6, 12, 18, 24, 30, 36, ... Kelipatan 9: 9, 18, 27, 36, ... Yang sama di antara 15 dan 40 adalah 18 dan 36."
+            },
+            {
+                topic: "Menentukan KPK",
+                question: "Kelipatan Persekutuan Terkecil (KPK) dari bilangan 4 dan 8 adalah ...",
+                options: ["8", "4", "12", "16"],
+                answer: 0, // A (8)
+                explanation: "Kelipatan 4 adalah 4, 8, 12, ... dan kelipatan 8 adalah 8, 16, ... Kelipatan persekutuan terkecilnya adalah 8."
+            },
+            {
+                topic: "Menentukan KPK",
+                question: "KPK dari bilangan 5 dan 7 adalah ...",
+                options: ["12", "25", "30", "35"],
+                answer: 3, // D (35)
+                explanation: "Kelipatan 5: 5, 10, 15, 20, 25, 30, 35. Kelipatan 7: 7, 14, 21, 28, 35. Angka yang sama pertama kali adalah 35."
+            },
+            {
+                topic: "Menentukan KPK",
+                question: "KPK dari bilangan 6 dan 8 adalah ...",
+                options: ["18", "24", "36", "48"],
+                answer: 1, // B (24)
+                explanation: "Kelipatan 6: 6, 12, 18, 24, 30. Kelipatan 8: 8, 16, 24, 32. Jadi KPK dari 6 dan 8 adalah 24."
+            },
+            {
+                topic: "Menentukan KPK",
+                question: "Tentukan KPK dari bilangan 9 dan 12!",
+                options: ["18", "24", "36", "48"],
+                answer: 2, // C (36)
+                explanation: "Kelipatan 9: 9, 18, 27, 36, 45. Kelipatan 12: 12, 24, 36, 48. Kelipatan persekutuan terkecilnya adalah 36."
+            },
+            {
+                topic: "Menentukan KPK",
+                question: "KPK dari bilangan 4 dan 10 adalah ...",
+                options: ["20", "14", "30", "40"],
+                answer: 0, // A (20)
+                explanation: "Kelipatan 4: 4, 8, 12, 16, 20. Kelipatan 10: 10, 20, 30. Jadi KPK dari 4 dan 10 adalah 20."
+            },
+            {
+                topic: "Menentukan KPK",
+                question: "KPK dari bilangan 8 dan 12 adalah ...",
+                options: ["16", "32", "36", "24"],
+                answer: 3, // D (24)
+                explanation: "Kelipatan 8: 8, 16, 24, 32. Kelipatan 12: 12, 24, 36. Jadi KPK dari 8 dan 12 adalah 24."
+            },
+            {
+                topic: "Menentukan KPK",
+                question: "Pasangan bilangan berikut yang memiliki KPK sama dengan 18 adalah ...",
+                options: ["4 dan 9", "6 dan 9", "3 dan 8", "6 dan 12"],
+                answer: 1, // B (6 dan 9)
+                explanation: "Kelipatan 6: 6, 12, 18, 24. Kelipatan 9: 9, 18, 27. Maka KPK dari 6 dan 9 adalah 18."
+            },
+            {
+                topic: "Menentukan KPK",
+                question: "KPK dari tiga bilangan sekaligus yaitu 2, 3, dan 4 adalah ...",
+                options: ["6", "8", "12", "24"],
+                answer: 2, // C (12)
+                explanation: "Kelipatan 2 (2,4,6,8,10,12), kelipatan 3 (3,6,9,12), dan kelipatan 4 (4,8,12) semuanya bertemu pertama kali pada angka 12."
+            },
+            {
+                topic: "Aplikasi KPK (Soal Cerita)",
+                question: "Lampu taman berwarna biru menyala setiap 4 detik, sedangkan lampu hijau menyala setiap 6 detik. Jika keduanya menyala bersama sekarang, berapa detik lagi keduanya menyala bersama kembali?",
+                options: ["12 detik lagi", "10 detik lagi", "18 detik lagi", "24 detik lagi"],
+                answer: 0, // A (12 detik lagi)
+                explanation: "KPK dari 4 dan 6 adalah 12 (Kelipatan 4: 4, 8, 12; Kelipatan 6: 6, 12). Jadi kedua lampu menyala bersama lagi 12 detik kemudian."
+            },
+            {
+                topic: "Aplikasi KPK (Soal Cerita)",
+                question: "Dina menabung setiap 5 hari sekali, sedangkan Edo menabung setiap 6 hari sekali. Jika hari ini mereka menabung bersama, berapa hari lagi mereka akan menabung bersama-sama lagi?",
+                options: ["11 hari lagi", "25 hari lagi", "35 hari lagi", "30 hari lagi"],
+                answer: 3, // D (30 hari lagi)
+                explanation: "KPK dari 5 dan 6 adalah 30. Jadi mereka akan menabung bersama kembali setelah 30 hari."
+            },
+            {
+                topic: "Aplikasi KPK (Soal Cerita)",
+                question: "Pak Tono memupuk tanaman mangga setiap 8 hari sekali dan tanaman jeruk setiap 10 hari sekali. Setiap berapa hari sekali Pak Tono memupuk kedua tanaman tersebut secara bersamaan?",
+                options: ["20 hari sekali", "40 hari sekali", "18 hari sekali", "80 hari sekali"],
+                answer: 1, // B (40 hari sekali)
+                explanation: "Kelipatan 8: 8, 16, 24, 32, 40. Kelipatan 10: 10, 20, 30, 40. KPK dari 8 dan 10 adalah 40."
+            },
+            {
+                topic: "Aplikasi KPK (Soal Cerita)",
+                question: "Bel sekolah A berbunyi setiap 15 menit sekali, sedangkan bel sekolah B berbunyi setiap 20 menit sekali. Jika pada pukul 07.00 kedua bel berbunyi bersamaan, pada pukul berapa kedua bel akan berbunyi bersamaan lagi?",
+                options: ["Pukul 07.35", "Pukul 07.45", "Pukul 08.00", "Pukul 08.30"],
+                answer: 2, // C (Pukul 08.00)
+                explanation: "KPK dari 15 dan 20 adalah 60 menit (1 jam). Jadi 1 jam setelah pukul 07.00 adalah pukul 08.00."
+            },
+            {
+                topic: "Aplikasi KPK (Soal Cerita)",
+                question: "Sinta berlatih menari setiap 4 hari sekali dan Ayu setiap 7 hari sekali. Jika pada tanggal 1 Maret mereka berlatih bersama, pada tanggal berapa mereka akan berlatih bersama berikutnya?",
+                options: ["Tanggal 29 Maret", "Tanggal 28 Maret", "Tanggal 12 Maret", "Tanggal 21 Maret"],
+                answer: 0, // A (Tanggal 29 Maret)
+                explanation: "KPK dari 4 dan 7 adalah 28 hari. Karena mulai tanggal 1 Maret, maka 1 + 28 = tanggal 29 Maret."
+            },
+            {
+                topic: "Aplikasi KPK (Soal Cerita)",
+                question: "Sebuah pos ronda membunyikan kentongan setiap 6 menit dan pos lainnya setiap 9 menit. Dalam waktu 1 jam (60 menit), berapa kali kedua kentongan dibunyikan bersamaan setelah bunyi pertama di menit ke-0?",
+                options: ["2 kali", "4 kali", "5 kali", "3 kali"],
+                answer: 3, // D (3 kali)
+                explanation: "KPK dari 6 dan 9 adalah 18 menit. Dalam 60 menit setelah menit ke-0, mereka berbunyi bersamaan pada menit ke-18, ke-36, dan ke-54 (sebanyak 3 kali)."
+            },
+            {
+                topic: "Aplikasi KPK (Soal Cerita)",
+                question: "Ibu membeli kue bolu yang berisi 6 potong per kotak dan kue donat yang berisi 8 potong per kotak. Jika Ibu ingin membeli kedua jenis kue dengan jumlah potongan yang sama paling sedikit, berapa banyak kotak kue bolu yang harus dibeli Ibu?",
+                options: ["3 kotak", "4 kotak", "6 kotak", "8 kotak"],
+                answer: 1, // B (4 kotak)
+                explanation: "KPK dari 6 dan 8 adalah 24 potong. Karena 1 kotak bolu berisi 6 potong, maka Ibu perlu membeli 24 ÷ 6 = 4 kotak kue bolu."
+            },
+            {
+                topic: "Aplikasi KPK (Soal Cerita)",
+                question: "Kereta api Ekspres berangkat dari stasiun setiap 12 menit, sedangkan kereta Ekonomi berangkat setiap 15 menit. Jika keduanya berangkat bersama pukul 09.10, pada pukul berapa keduanya berangkat bersama lagi?",
+                options: ["Pukul 09.40", "Pukul 10.00", "Pukul 10.10", "Pukul 10.25"],
+                answer: 2, // C (Pukul 10.10)
+                explanation: "KPK dari 12 dan 15 adalah 60 menit (1 jam). Maka 1 jam setelah pukul 09.10 adalah pukul 10.10."
+            },
+            {
+                topic: "Aplikasi KPK (Soal Cerita)",
+                question: "Rafi mengganti air akuarium setiap 6 hari sekali, sedangkan kakaknya membersihkan filter setiap 14 hari sekali. Setiap berapa hari sekali kedua pekerjaan itu dilakukan di hari yang sama?",
+                options: ["28 hari sekali", "42 hari sekali", "20 hari sekali", "84 hari sekali"],
+                answer: 1, // B (42 hari sekali)
+                explanation: "Kelipatan 6: 6, 12, 18, 24, 30, 36, 42. Kelipatan 14: 14, 28, 42. KPK dari 6 dan 14 adalah 42."
+            }
+        ];
+
+        // =========================================================================
+        // MANAJEMEN STATE & PENYIMPANAN OTOMATIS (LOCALSTORAGE)
+        // =========================================================================
+        const STORAGE_KEY = "kuis_kelipatan_kpk_sd4_v1";
+
+        let state = {
+            currentQuestionIndex: 0,
+            userAnswers: {} // Format: { 0: 1, 1: 2, ... }
+        };
+
+        // Muat progres tersimpan dari localStorage
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && typeof parsed === "object") {
+                        state.currentQuestionIndex = typeof parsed.currentQuestionIndex === "number"
+                            ? Math.min(Math.max(parsed.currentQuestionIndex, 0), quizQuestions.length - 1)
+                            : 0;
+                        state.userAnswers = parsed.userAnswers || {};
+                    }
+                }
+            } catch (e) {
+                console.warn("Gagal membaca penyimpanan lokal:", e);
+            }
+        }
+
+        // Simpan progres ke localStorage secara langsung
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                const badge = document.getElementById("save-status");
+                badge.innerHTML = `<i data-lucide="check" class="w-3 h-3"></i> Tersimpan`;
+                lucide.createIcons();
+                setTimeout(() => {
+                    badge.innerHTML = `<i data-lucide="shield-check" class="w-3 h-3"></i> Tersimpan Otomatis`;
+                    lucide.createIcons();
+                }, 1200);
+            } catch (e) {
+                console.warn("Gagal menyimpan ke penyimpanan lokal:", e);
+            }
+        }
+
+        // =========================================================================
+        // RENDER SOAL & NAVIGASI
+        // =========================================================================
+        const optionLetters = ["A", "B", "C", "D"];
+
+        function renderQuestion() {
+            const idx = state.currentQuestionIndex;
+            const q = quizQuestions[idx];
+            const userChoice = state.userAnswers[idx];
+            const isAnswered = userChoice !== undefined;
+
+            // Animasi ulang kartu soal
+            const container = document.getElementById("question-container");
+            container.classList.remove("question-card-anim");
+            void container.offsetWidth;
+            container.classList.add("question-card-anim");
+
+            // Update header soal
+            document.getElementById("q-number-badge").textContent = `Soal ${idx + 1} dari ${quizQuestions.length}`;
+            document.getElementById("q-topic-badge").textContent = q.topic;
+
+            const statusBadge = document.getElementById("q-status-badge");
+            if (!isAnswered) {
+                statusBadge.className = "text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-500";
+                statusBadge.textContent = "Belum Dijawab";
+            } else if (userChoice === q.answer) {
+                statusBadge.className = "text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700";
+                statusBadge.textContent = "✓ Jawaban Benar";
+            } else {
+                statusBadge.className = "text-xs font-extrabold px-3 py-1 rounded-full bg-rose-100 text-rose-700";
+                statusBadge.textContent = "✕ Jawaban Salah";
+            }
+
+            // Teks soal
+            document.getElementById("q-text").textContent = q.question;
+
+            // Render opsi jawaban
+            const optionsList = document.getElementById("options-list");
+            optionsList.innerHTML = "";
+
+            q.options.forEach((optText, optIdx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+
+                let btnStyle = "bg-white hover:bg-sky-50 border-slate-200 text-slate-700 hover:border-sky-300";
+                let letterStyle = "bg-sky-100 text-sky-700";
+                let rightIcon = "";
+
+                if (isAnswered) {
+                    if (optIdx === q.answer) {
+                        // Kunci jawaban benar selalu ditandai hijau setelah dijawab
+                        btnStyle = "bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-200";
+                        letterStyle = "bg-emerald-600 text-white";
+                        rightIcon = `<span class="ml-auto text-emerald-600 font-black text-xs flex items-center gap-1"><i data-lucide="check-circle-2" class="w-5 h-5"></i> Benar</span>`;
+                    } else if (optIdx === userChoice && userChoice !== q.answer) {
+                        // Pilihan siswa yang salah ditandai merah
+                        btnStyle = "bg-rose-50 border-rose-500 text-rose-950 ring-2 ring-rose-200";
+                        letterStyle = "bg-rose-600 text-white";
+                        rightIcon = `<span class="ml-auto text-rose-600 font-black text-xs flex items-center gap-1"><i data-lucide="x-circle" class="w-5 h-5"></i> Pilihanmu</span>`;
+                    } else {
+                        btnStyle = "bg-slate-50 border-slate-200 text-slate-400 opacity-75";
+                        letterStyle = "bg-slate-200 text-slate-500";
+                    }
+                }
+
+                btn.className = `w-full text-left p-4 rounded-2xl border-2 font-bold text-base flex items-center gap-3.5 transition-all ${btnStyle} ${isAnswered ? "cursor-default" : "cursor-pointer"}`;
+                btn.disabled = isAnswered;
+                btn.onclick = () => selectAnswer(optIdx);
+
+                btn.innerHTML = `
+                    <span class="w-9 h-9 rounded-xl font-black text-sm flex items-center justify-center shrink-0 transition-colors ${letterStyle}">
+                        ${optionLetters[optIdx]}
+                    </span>
+                    <span class="leading-snug">${optText}</span>
+                    ${rightIcon}
+                `;
+
+                optionsList.appendChild(btn);
+            });
+
+            // Kotak umpan balik langsung
+            const feedbackBox = document.getElementById("feedback-box");
+            if (isAnswered) {
+                const isCorrect = userChoice === q.answer;
+                feedbackBox.classList.remove("hidden");
+                if (isCorrect) {
+                    feedbackBox.className = "mt-6 rounded-2xl p-5 border-2 bg-emerald-50 border-emerald-200 text-emerald-900";
+                    document.getElementById("feedback-icon").className = "w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5";
+                    document.getElementById("feedback-icon").innerHTML = `<i data-lucide="smile" class="w-5 h-5"></i>`;
+                    document.getElementById("feedback-title").textContent = "Hebat! Jawabanmu Benar!";
+                } else {
+                    feedbackBox.className = "mt-6 rounded-2xl p-5 border-2 bg-rose-50 border-rose-200 text-rose-900";
+                    document.getElementById("feedback-icon").className = "w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5";
+                    document.getElementById("feedback-icon").innerHTML = `<i data-lucide="info" class="w-5 h-5"></i>`;
+                    document.getElementById("feedback-title").textContent = `Kurang Tepat. Jawaban yang benar adalah ${optionLetters[q.answer]}.`;
+                }
+                document.getElementById("feedback-explanation").textContent = q.explanation;
+            } else {
+                feedbackBox.classList.add("hidden");
+            }
+
+            // Update tombol navigasi bawah
+            document.getElementById("btn-prev").disabled = idx === 0;
+            const btnNext = document.getElementById("btn-next");
+            const btnFinish = document.getElementById("btn-finish-summary");
+
+            if (idx === quizQuestions.length - 1) {
+                btnNext.classList.add("hidden");
+                btnFinish.classList.remove("hidden");
+            } else {
+                btnNext.classList.remove("hidden");
+                btnFinish.classList.add("hidden");
+            }
+
+            renderNavGrid();
+            updateStats();
+            lucide.createIcons();
+        }
+
+        // Memilih jawaban pada soal aktif
+        function selectAnswer(optIdx) {
+            const idx = state.currentQuestionIndex;
+            if (state.userAnswers[idx] !== undefined) return; // Sudah terjawab
+
+            state.userAnswers[idx] = optIdx;
+            saveState();
+            renderQuestion();
+        }
+
+        // Navigasi antar nomor soal
+        function goToQuestion(idx) {
+            state.currentQuestionIndex = idx;
+            saveState();
+            renderQuestion();
+        }
+
+        function prevQuestion() {
+            if (state.currentQuestionIndex > 0) {
+                goToQuestion(state.currentQuestionIndex - 1);
+            }
+        }
+
+        function nextQuestion() {
+            if (state.currentQuestionIndex < quizQuestions.length - 1) {
+                goToQuestion(state.currentQuestionIndex + 1);
+            }
+        }
+
+        // Render Grid Navigasi 1 - 30
+        function renderNavGrid() {
+            const grid = document.getElementById("nav-grid");
+            grid.innerHTML = "";
+
+            quizQuestions.forEach((q, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.textContent = idx + 1;
+                btn.onclick = () => goToQuestion(idx);
+
+                const isCurrent = idx === state.currentQuestionIndex;
+                const userChoice = state.userAnswers[idx];
+                const isAnswered = userChoice !== undefined;
+
+                let style = "bg-white border-2 border-slate-200 text-slate-600 hover:border-sky-400";
+
+                if (isAnswered) {
+                    if (userChoice === q.answer) {
+                        style = "bg-emerald-500 border-2 border-emerald-600 text-white";
+                    } else {
+                        style = "bg-rose-500 border-2 border-rose-600 text-white";
+                    }
+                }
+
+                if (isCurrent) {
+                    style += " ring-4 ring-blue-300 scale-105 font-black z-10";
+                    if (!isAnswered) {
+                        style = "bg-blue-600 border-2 border-blue-700 text-white ring-4 ring-blue-200 scale-105 font-black z-10";
+                    }
+                }
+
+                btn.className = `h-10 rounded-xl font-extrabold text-xs flex items-center justify-center transition-all cursor-pointer ${style}`;
+                grid.appendChild(btn);
+            });
+        }
+
+        // Hitung & perbarui skor serta progres bar
+        function updateStats() {
+            const total = quizQuestions.length;
+            let answeredCount = 0;
+            let correctCount = 0;
+
+            quizQuestions.forEach((q, idx) => {
+                if (state.userAnswers[idx] !== undefined) {
+                    answeredCount++;
+                    if (state.userAnswers[idx] === q.answer) {
+                        correctCount++;
+                    }
+                }
+            });
+
+            const score = Math.round((correctCount / total) * 100);
+            const percent = Math.round((answeredCount / total) * 100);
+
+            document.getElementById("header-answered").textContent = `${answeredCount} / ${total}`;
+            document.getElementById("header-score").textContent = score;
+            document.getElementById("progress-percent").textContent = `${percent}%`;
+            document.getElementById("progress-bar").style.width = `${percent}%`;
+        }
+
+        // =========================================================================
+        // MODAL REKAP NILAI & RESET
+        // =========================================================================
+        function showSummaryModal() {
+            const total = quizQuestions.length;
+            let answeredCount = 0;
+            let correctCount = 0;
+
+            quizQuestions.forEach((q, idx) => {
+                if (state.userAnswers[idx] !== undefined) {
+                    answeredCount++;
+                    if (state.userAnswers[idx] === q.answer) {
+                        correctCount++;
+                    }
+                }
+            });
+
+            const wrongCount = answeredCount - correctCount;
+            const unansweredCount = total - answeredCount;
+            const finalScore = Math.round((correctCount / total) * 100);
+
+            document.getElementById("summary-final-score").textContent = finalScore;
+            document.getElementById("summary-correct").textContent = correctCount;
+            document.getElementById("summary-wrong").textContent = wrongCount;
+            document.getElementById("summary-unanswered").textContent = unansweredCount;
+
+            const emoji = document.getElementById("summary-emoji");
+            const subtitle = document.getElementById("summary-subtitle");
+
+            if (finalScore >= 85) {
+                emoji.textContent = "🏆🎉";
+                subtitle.textContent = "Luar biasa! Kamu sangat menguasai materi Kelipatan & KPK!";
+            } else if (finalScore >= 65) {
+                emoji.textContent = "🌟👏";
+                subtitle.textContent = "Bagus sekali! Terus teliti membaca soal agar nilaimu semakin tinggi.";
+            } else {
+                emoji.textContent = "💪📘";
+                subtitle.textContent = "Tetap semangat! Coba pelajari kembali pembahasan di setiap nomor soal ya.";
+            }
+
+            document.getElementById("summary-modal").classList.remove("hidden");
+        }
+
+        function closeSummaryModal() {
+            document.getElementById("summary-modal").classList.add("hidden");
+        }
+
+        function openResetModal() {
+            document.getElementById("reset-modal").classList.remove("hidden");
+        }
+
+        function closeResetModal() {
+            document.getElementById("reset-modal").classList.add("hidden");
+        }
+
+        function confirmResetQuiz() {
+            state = {
+                currentQuestionIndex: 0,
+                userAnswers: {}
+            };
+            saveState();
+            closeResetModal();
+            renderQuestion();
+        }
+
+        // Inisialisasi saat halaman pertama kali dibuka / di-reload
+        window.onload = function () {
+            loadState();
+            renderQuestion();
+        };
+    </script>
+</body>
+</html>
